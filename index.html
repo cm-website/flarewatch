@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlareWatch: live air quality, fires and flares near you</title>
+<meta name="description" content="FlareWatch shows live air quality, wind and satellite fire detections near you, with clear steps for staying safe.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --accent: #F05A32;
+    --accent-dark: #F6A434;
+    --accent-soft: rgba(240, 90, 50, 0.4);
+    --ink: #F3F5F8;
+    --muted: #A9B4C4;
+    --bg: #05070C;
+    --card: rgba(26, 34, 48, 0.72);
+    --line: rgba(255, 255, 255, 0.09);
+}
+
+html { scroll-behavior: smooth; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+}
+
+section {
+    min-height: 100vh;
+    scroll-margin-top: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 120px 24px 80px;
+    position: relative;
+}
+
+h1, h2, h3, strong { font-weight: 600; }
+
+/* ---------- Navbar ---------- */
+.navbar {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 1200px;
+    padding: 12px 30px;
+    background: rgba(17, 23, 34, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.brand img { width: 40px; height: 40px; border-radius: 10px; }
+
+.navbar-links { display: flex; gap: 8px; list-style: none; }
+
+.navbar-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 15px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    transition: all 0.25s ease;
+}
+
+.navbar-links a:hover { color: var(--accent); }
+
+.navbar-links a.active {
+    color: #14080A;
+    background: var(--accent);
+    box-shadow: 0 4px 14px rgba(240, 90, 50, 0.35);
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+}
+
+.hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--ink);
+    margin: 5px 0;
+    border-radius: 2px;
+    transition: 0.3s;
+}
+
+/* ---------- Hero ---------- */
+#home {
+    text-align: center;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(240, 90, 50, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(93, 148, 245, 0.12), transparent 50%),
+        var(--bg);
+}
+
+.hero-logo {
+    width: 150px;
+    height: 150px;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(240, 90, 50, 0.35);
+    margin-bottom: 32px;
+}
+
+.hero h1 {
+    font-size: clamp(48px, 8vw, 72px);
+    letter-spacing: -2px;
+    line-height: 1.05;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.tagline {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 620px;
+    margin: 18px auto 36px;
+}
+
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 36px;
+}
+
+.pill {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.pill b { color: var(--accent); font-weight: 600; }
+
+.cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 50px;
+    padding: 0 26px;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn:hover { transform: scale(1.05); }
+
+.btn-primary {
+    color: #14080A;
+    background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+    box-shadow: 0 10px 25px rgba(240, 90, 50, 0.35);
+}
+
+.btn-ghost {
+    color: var(--accent);
+    background: var(--card);
+    border: 1px solid var(--accent-soft);
+}
+
+/* ---------- Features / carousel ---------- */
+#features {
+    background: linear-gradient(160deg, #0B0F17 0%, #1A2230 55%, #3A1C14 100%);
+    color: #fff;
+    overflow: hidden;
+}
+
+.section-title {
+    font-size: clamp(28px, 4vw, 40px);
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.section-sub {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 10px;
+    max-width: 560px;
+}
+
+.carousel-container {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    height: 70vh;
+    min-height: 520px;
+    perspective: 1000px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.carousel {
+    position: relative;
+    width: 280px;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+.carousel-slide {
+    position: absolute;
+    width: 280px;
+    height: auto;
+    max-height: 580px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    transition: all 0.5s ease;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.carousel-slide img {
+    width: 100%;
+    height: auto;
+    max-height: 580px;
+    object-fit: contain;
+    border-radius: 32px;
+    border: 6px solid #0A0F1F;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    display: block;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.carousel-slide.prev {
+    opacity: 0.6;
+    transform: translate(-130%, -50%) scale(0.8) rotateY(25deg);
+    z-index: 5;
+}
+
+.carousel-slide.next {
+    opacity: 0.6;
+    transform: translate(30%, -50%) scale(0.8) rotateY(-25deg);
+    z-index: 5;
+}
+
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 20;
+    transition: background 0.25s ease;
+}
+
+.carousel-arrow:hover { background: var(--accent); }
+.carousel-arrow.left { left: 2%; }
+.carousel-arrow.right { right: 2%; }
+
+.slide-caption {
+    text-align: center;
+    min-height: 56px;
+    max-width: 520px;
+}
+
+.slide-caption h3 { font-size: 20px; }
+.slide-caption p { color: rgba(255, 255, 255, 0.72); font-size: 15px; }
+
+.dots { display: flex; gap: 10px; margin-top: 18px; }
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.dot.active { background: #fff; width: 28px; border-radius: 6px; }
+
+/* ---------- Mission ---------- */
+#about { text-align: center; background: #0B0F17; }
+
+.eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+}
+
+.mission {
+    font-size: clamp(30px, 4.2vw, 46px);
+    font-weight: 500;
+    line-height: 1.3;
+    max-width: 960px;
+    letter-spacing: -0.5px;
+}
+
+.mission .hl { color: var(--accent); font-weight: 600; }
+
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    max-width: 1100px;
+    width: 100%;
+    margin-top: 60px;
+    text-align: left;
+}
+
+.how-card {
+    background: #141B27;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+}
+
+.how-card .num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #14080A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 14px;
+}
+
+.how-card h3 { font-size: 17px; margin-bottom: 6px; }
+.how-card p { font-size: 14px; color: var(--muted); }
+
+/* ---------- Founder ---------- */
+#founder {
+    background:
+        radial-gradient(circle at 50% 30%, rgba(240, 90, 50, 0.10), transparent 55%),
+        var(--bg);
+}
+
+.founder-card {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.08);
+    border-radius: 32px;
+    padding: 56px 48px;
+    max-width: 720px;
+    text-align: center;
+}
+
+.founder-card img {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 10px 0 24px;
+    box-shadow: 0 15px 40px rgba(240, 90, 50, 0.3);
+}
+
+.founder-card h2 { font-size: 34px; letter-spacing: -0.5px; }
+
+.founder-card p {
+    color: var(--muted);
+    max-width: 600px;
+    margin: 16px auto 0;
+    font-size: 17px;
+}
+
+/* ---------- Demo ---------- */
+#demo { background: #0B0F17; text-align: center; }
+
+.gradient-text {
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.15;
+}
+
+.demo-sub { color: var(--muted); font-size: 18px; margin: 14px auto 36px; max-width: 600px; }
+
+.video-wrap {
+    width: 100%;
+    max-width: 1000px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--line);
+    background: #000;
+}
+
+.video-wrap video { width: 100%; display: block; }
+
+.status-note {
+    margin-top: 26px;
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: rgba(246, 164, 52, 0.14);
+    color: var(--accent-dark);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* ---------- Footer ---------- */
+footer {
+    background: #0B1220;
+    color: rgba(255, 255, 255, 0.75);
+    padding: 40px;
+}
+
+.footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+footer .brand { color: #fff; }
+footer a.mail { color: #F6A434; text-decoration: none; font-weight: 500; }
+footer a.mail:hover { text-decoration: underline; }
+
+.copyright {
+    max-width: 1200px;
+    margin: 24px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.copyright a { color: inherit; }
+.safety { max-width: 1200px; margin: 20px auto 0; font-size: 14px; }
+
+/* ---------- Animations ---------- */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .how-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .navbar-links {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: rgba(17, 23, 34, 0.98);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 24px;
+        padding: 14px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .navbar-links.open { display: flex; }
+    .navbar-links a { display: block; text-align: center; }
+    .hamburger { display: block; }
+
+    h1 { font-size: 36px; }
+
+    .carousel-slide img {
+        max-width: 240px;
+        max-height: 50vh;
+    }
+
+    .carousel-slide.prev { transform: translate(-105%, -50%) scale(0.7) rotateY(25deg); }
+    .carousel-slide.next { transform: translate(5%, -50%) scale(0.7) rotateY(-25deg); }
+
+    .carousel-arrow { width: 42px; height: 42px; font-size: 18px; }
+
+    .cta-buttons {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .how-grid { grid-template-columns: 1fr; }
+    .founder-card { padding: 40px 24px; }
+    .footer-inner { flex-direction: column; text-align: center; }
+    .copyright { text-align: center; }
+}
+
+.btn { justify-content: center; }
+#features { padding: 100px 24px 40px; }
+.carousel-container { height: 62vh; margin-top: 10px; }
+.carousel-slide img { width: auto; max-width: 100%; max-height: min(580px, 60vh); margin: 0 auto; }
+@media (max-width: 768px) { .carousel-container { min-height: 440px; } }
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .animate-on-scroll { opacity: 1; transform: none; transition: none; }
+}
+</style>
+<noscript><style>.animate-on-scroll { opacity: 1; transform: none; }</style></noscript>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="#home" class="brand"><img src="logo.png" alt="FlareWatch logo">FlareWatch</a>
+    <ul class="navbar-links" id="navLinks">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#founder">Founder</a></li>
+        <li><a href="#demo">Demo</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<!-- SECTION 1 - HERO -->
+<section id="home" class="hero">
+    <img class="hero-logo animate-on-scroll" src="logo.png" alt="FlareWatch app icon">
+    <h1 class="animate-on-scroll">Know your <span>air.</span></h1>
+    <p class="tagline animate-on-scroll">
+        FlareWatch puts live air quality, wind and satellite fire detections on one screen,
+        for wherever you are, and explains what to do.
+    </p>
+    <div class="pill-row animate-on-scroll">
+        <div class="pill"><b>Live</b> air quality and wind</div>
+        <div class="pill"><b>NASA</b> satellite fire data</div>
+        <div class="pill"><b>EPA-based</b> health steps</div>
+    </div>
+    <div class="cta-buttons animate-on-scroll">
+        <a href="#demo" class="btn btn-primary">&#9654;&nbsp; Watch the demo</a>
+        <a href="#features" class="btn btn-ghost">See it in action</a>
+    </div>
+</section>
+
+<!-- SECTION 2 - FEATURES -->
+<section id="features">
+    <h2 class="section-title animate-on-scroll">SEE IT IN ACTION</h2>
+    <p class="section-sub animate-on-scroll">Real screens with live data, recorded with the location set to Midland, Texas.</p>
+
+    <div class="carousel-container">
+        <button class="carousel-arrow left" id="prevBtn" aria-label="Previous screenshot">&#8249;</button>
+        <div class="carousel">
+            <div class="carousel-slide"><img src="appSS/screenshot1.png" alt="Conditions at a glance"></div>
+            <div class="carousel-slide"><img src="appSS/screenshot2.png" alt="The next 24 hours"></div>
+            <div class="carousel-slide"><img src="appSS/screenshot3.png" alt="Fires around you"></div>
+            <div class="carousel-slide"><img src="appSS/screenshot4.png" alt="Details for every dot"></div>
+            <div class="carousel-slide"><img src="appSS/screenshot5.png" alt="Alerts from live data"></div>
+            <div class="carousel-slide"><img src="appSS/screenshot6.png" alt="Health guidance"></div>
+            <div class="carousel-slide"><img src="appSS/screenshot7.png" alt="Save your places"></div>
+            <div class="carousel-slide"><img src="appSS/screenshot8.png" alt="Keep a record"></div>
+        </div>
+        <button class="carousel-arrow right" id="nextBtn" aria-label="Next screenshot">&#8250;</button>
+    </div>
+
+    <div class="slide-caption">
+        <h3 id="capTitle"></h3>
+        <p id="capText"></p>
+    </div>
+    <div class="dots" id="dots"></div>
+</section>
+
+<!-- SECTION 3 - MISSION -->
+<section id="about">
+    <div class="eyebrow animate-on-scroll">Our mission</div>
+    <p class="mission animate-on-scroll">
+        Everyone should be able to check <span class="hl">the air they breathe</span>.
+        FlareWatch brings open satellite and air quality data together,
+        so people near fires and gas flares can see <span class="hl">what is happening</span>
+        and <span class="hl">what to do</span>.
+    </p>
+
+    <div class="how-grid">
+        <div class="how-card animate-on-scroll">
+            <div class="num">1</div>
+            <h3>Pick a place</h3>
+            <p>Use your location, or save home, school or work by city or ZIP code.</p>
+        </div>
+        <div class="how-card animate-on-scroll">
+            <div class="num">2</div>
+            <h3>Get live data</h3>
+            <p>Air quality and wind come from Open-Meteo. Fire detections come from NASA FIRMS.</p>
+        </div>
+        <div class="how-card animate-on-scroll">
+            <div class="num">3</div>
+            <h3>See the estimate</h3>
+            <p>A simple formula combines air, fires and wind, now and for the next 24 hours.</p>
+        </div>
+        <div class="how-card animate-on-scroll">
+            <div class="num">4</div>
+            <h3>Know what to do</h3>
+            <p>Alerts and health steps explain each situation in plain words.</p>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 4 - FOUNDER -->
+<section id="founder">
+    <div class="founder-card animate-on-scroll">
+        <div class="eyebrow">Meet the founder</div>
+        <img src="logo.png" alt="FlareWatch logo">
+        <h2>William Wang</h2>
+        <p>
+            William Wang designed and built FlareWatch, a mobile app that shows live air quality,
+            wind and satellite fire detections, with guidance for staying safe.
+        </p>
+    </div>
+</section>
+
+<!-- SECTION 5 - DEMO -->
+<section id="demo">
+    <h2 class="gradient-text animate-on-scroll">Watch the demo</h2>
+    <p class="demo-sub animate-on-scroll">A walkthrough of the real app, from current conditions to the fire map, alerts and health steps.</p>
+    <div class="video-wrap animate-on-scroll">
+        <video controls preload="metadata" poster="demo_poster.jpg" playsinline>
+            <source src="demo.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+    <div class="status-note animate-on-scroll">FlareWatch is in development and is not in the app stores yet.</div>
+</section>
+
+<footer>
+    <div class="footer-inner">
+        <a href="#home" class="brand"><img src="logo.png" alt="FlareWatch logo">FlareWatch</a>
+        <a class="mail" href="mailto:williamwang20111105@gmail.com">williamwang20111105@gmail.com</a>
+    </div>
+    <p class="safety">FlareWatch shows estimates and is not an emergency service. Always follow official alerts, and call emergency services if you are in danger.</p>
+    <div class="copyright">&copy; <span id="year">2026</span> FlareWatch. Created by William Wang. &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Service</a></div>
+</footer>
+
+<script>
+// ---------- 3D carousel ----------
+const captions = [
+    ["Conditions at a glance", "Air quality, wind and a risk estimate for where you are."],
+    ["The next 24 hours", "Drag through the day to see how the estimate changes."],
+    ["Fires around you", "Heat seen by NASA satellites in the last 24 hours."],
+    ["Details for every dot", "Distance, direction, time and detection confidence."],
+    ["Alerts from live data", "What is happening, where it is and what to do."],
+    ["Health guidance", "Steps that change with the air quality index."],
+    ["Save your places", "Search by city or ZIP code for home, school or work."],
+    ["Keep a record", "Note smoke, odor or flares. Reports stay on your phone."]
+];
+
+const slides = document.querySelectorAll('.carousel-slide');
+const totalSlides = slides.length;
+let currentSlide = 0;
+const dotsEl = document.getElementById('dots');
+
+slides.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', 'Go to screenshot ' + (i + 1));
+    d.addEventListener('click', () => { currentSlide = i; updateCarousel(); });
+    dotsEl.appendChild(d);
+});
+
+function updateDots() {
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    document.getElementById('capTitle').textContent = captions[currentSlide][0];
+    document.getElementById('capText').textContent = captions[currentSlide][1];
+}
+
+function updateCarousel() {
+    slides.forEach((slide, index) => {
+        slide.classList.remove('active', 'prev', 'next');
+        if (index === currentSlide) {
+            slide.classList.add('active');
+        } else if (index === (currentSlide - 1 + totalSlides) % totalSlides) {
+            slide.classList.add('prev');
+        } else if (index === (currentSlide + 1) % totalSlides) {
+            slide.classList.add('next');
+        }
+    });
+    updateDots();
+}
+
+function nextSlide() {
+    currentSlide = (currentSlide + 1) % totalSlides;
+    updateCarousel();
+}
+
+function prevSlide() {
+    currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+    updateCarousel();
+}
+
+document.getElementById('nextBtn').addEventListener('click', nextSlide);
+document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let autoPlay = still ? null : setInterval(nextSlide, 4000);
+const carouselContainer = document.querySelector('.carousel-container');
+carouselContainer.addEventListener('mouseenter', () => clearInterval(autoPlay));
+carouselContainer.addEventListener('mouseleave', () => {
+    clearInterval(autoPlay);
+    if (!still) autoPlay = setInterval(nextSlide, 4000);
+});
+
+updateCarousel();
+
+// ---------- Scroll animations ----------
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+}, { threshold: 0.1, rootMargin: '0px' });
+
+document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+// ---------- Smooth scroll + mobile menu ----------
+const navLinks = document.getElementById('navLinks');
+document.getElementById('hamburger').addEventListener('click', () => navLinks.classList.toggle('open'));
+
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+        navLinks.classList.remove('open');
+    });
+});
+
+// ---------- Active nav link ----------
+const sections = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.navbar-links a');
+window.addEventListener('scroll', () => {
+    let current = 'home';
+    sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
